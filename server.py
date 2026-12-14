@@ -2,7 +2,7 @@ import asyncio
 import websockets
 import os
 
-clients = {}  # {websocket: name}
+clients = {}
 admins = set()
 
 async def handler(websocket):
@@ -15,14 +15,12 @@ async def handler(websocket):
         if init_str == "ADMIN_PANEL":
             role = "admin"
             admins.add(websocket)
-            print("[+] Подключилась панель управления")
             for name in clients.values():
                 await websocket.send(f"CONNECTED:{name}")
         else:
             role = "client"
             client_name = init_str
             clients[websocket] = client_name
-            print(f"[+] Подключился клиент: {client_name}")
             for a in admins:
                 await a.send(f"CONNECTED:{client_name}")
 
@@ -30,8 +28,7 @@ async def handler(websocket):
             if role == "admin" and message.startswith("CMD:"):
                 parts = message.split(":", 2)
                 if len(parts) == 3:
-                    target_name = parts[1]
-                    command = parts[2]
+                    target_name, command = parts[1], parts[2]
                     for ws, name in clients.items():
                         if name == target_name:
                             try:
@@ -39,12 +36,11 @@ async def handler(websocket):
                             except:
                                 pass
             elif role == "client":
-                if message.startswith("SCREENSHOT:") or message.startswith("STREAM:") or message.startswith("GPS:") or message.startswith("SMS:"):
+                if message.startswith(("SCREENSHOT:", "STREAM:", "CAMERA:", "AUDIO:", "GPS:", "SMS:", "EXPLORER:", "OK")):
                     for a in admins:
                         await a.send(message)
                 elif message == "PING":
                     pass
-
     except websockets.exceptions.ConnectionClosed:
         pass
     finally:
@@ -58,7 +54,7 @@ async def handler(websocket):
 async def main():
     port = int(os.environ.get("PORT", 8080))
     async with websockets.serve(handler, "0.0.0.0", port):
-        print(f"[*] Сервер запущен на порту {port}")
+        print(f"[*] Server started on port {port}")
         await asyncio.Future()
 
 if __name__ == "__main__":
