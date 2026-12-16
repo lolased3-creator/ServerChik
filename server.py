@@ -36,7 +36,11 @@ async def handler(websocket):
                             except:
                                 pass
             elif role == "client":
-                if message.startswith(("SCREENSHOT:", "STREAM:", "CAMERA:", "AUDIO:", "GPS:", "SMS:", "EXPLORER:", "OK", "CHAT_REPLY:")):
+                if message.startswith((
+                    "SCREENSHOT:", "STREAM:", "CAMERA:", "AUDIO:",
+                    "GPS:", "SMS:", "EXPLORER:", "OK", "CHAT_REPLY:",
+                    "MEDIA_LIST:", "MEDIA_FILE:"
+                )):
                     for a in admins:
                         await a.send(message)
                 elif message == "PING":
